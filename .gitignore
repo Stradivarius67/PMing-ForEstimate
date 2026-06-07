@@ -29,5 +29,9 @@ dist-ssr/
 .DS_Store
 Thumbs.db
 
+# Local databases (SQLite for tests/dev)
+*.db
+*.sqlite3
+
 # Docker
 *.pid

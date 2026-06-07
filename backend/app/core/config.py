@@ -17,8 +17,8 @@ class Settings(BaseSettings):
     environment: str = "development"
     debug: bool = True
 
-    # Подключения к внешним сервисам (заполняются в EPIC по работе с БД).
-    database_url: str = "postgresql+asyncpg://pm:pm@localhost:5432/pm_metrics"
+    # Подключения к внешним сервисам.
+    database_url: str = "postgresql+psycopg://pm:pm@localhost:5432/pm_metrics"
     redis_url: str = "redis://localhost:6379/0"
 
 
