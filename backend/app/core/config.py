@@ -1,0 +1,28 @@
+"""Конфигурация приложения, читаемая из переменных окружения."""
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Настройки приложения.
+
+    Значения берутся из переменных окружения (или файла `.env`).
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_name: str = "PM Metrics API"
+    environment: str = "development"
+    debug: bool = True
+
+    # Подключения к внешним сервисам (заполняются в EPIC по работе с БД).
+    database_url: str = "postgresql+asyncpg://pm:pm@localhost:5432/pm_metrics"
+    redis_url: str = "redis://localhost:6379/0"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Возвращает закешированный экземпляр настроек."""
+    return Settings()
