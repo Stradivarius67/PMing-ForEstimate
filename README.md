@@ -44,6 +44,15 @@ uvicorn app.main:app --reload
 
 Проверка: `GET http://localhost:8000/health`.
 
+**Фоновый воркер (синхронизация коннекторов через Redis):**
+
+```bash
+cd backend
+python -m app.worker   # требует запущенный Redis
+```
+
+Постановка задачи в очередь — через `app.tasks.enqueue_sync(source, project_key, params)`.
+
 **Frontend:**
 
 ```bash
