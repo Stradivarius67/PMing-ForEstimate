@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.cache import invalidate_project
 from app.connectors.base import CONNECTOR_REGISTRY
 from app.db.session import session_scope
 from app.models.enums import SourceType
@@ -35,7 +36,8 @@ def sync_connector_job(
     with session_scope() as db:
         project = get_or_create_project(db, key=project_key, name=project_name, source=source)
         report = ingest_from_connector(db, project, connector)
-        return {
+        project_id = project.id
+        result = {
             "source": source.value,
             "project_key": project_key,
             "created": report.created,
@@ -43,3 +45,7 @@ def sync_connector_job(
             "total": report.total,
             "errors": report.errors,
         }
+
+    # Данные изменились — сбрасываем кеш агрегатов проекта (best-effort).
+    invalidate_project(project_id)
+    return result

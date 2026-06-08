@@ -26,6 +26,15 @@ ignore = []
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["B"]
 
+[tool.ruff.lint.flake8-bugbear]
+# Вызовы FastAPI в значениях по умолчанию — идиома фреймворка, не баг (B008).
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Query",
+    "fastapi.Path",
+    "fastapi.Body",
+]
+
 [tool.black]
 line-length = 100
 target-version = ["py312"]

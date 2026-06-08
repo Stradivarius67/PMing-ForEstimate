@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://pm:pm@localhost:5432/pm_metrics"
     redis_url: str = "redis://localhost:6379/0"
 
+    # Кеширование агрегатов метрик в Redis.
+    cache_enabled: bool = True
+    metrics_cache_ttl: int = 300  # секунды
+
 
 @lru_cache
 def get_settings() -> Settings:

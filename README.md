@@ -44,6 +44,9 @@ uvicorn app.main:app --reload
 
 Проверка: `GET http://localhost:8000/health`.
 
+Интерактивная OpenAPI-документация: `http://localhost:8000/docs` (Swagger UI) и
+`http://localhost:8000/redoc`. Метрики — под `/metrics/*`, дашборды — `/dashboards`.
+
 **Фоновый воркер (синхронизация коннекторов через Redis):**
 
 ```bash

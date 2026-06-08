@@ -3,8 +3,22 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import health
+from app.api import dashboards, health, metrics
 from app.core.config import get_settings
+
+DESCRIPTION = """
+API сервиса **PM Metrics** — продуктовые и проектные метрики.
+
+* **metrics** — расчёт метрик (lead/cycle time, velocity, burndown, SLA и др.)
+  с фильтрами по проекту, периоду, команде и спринту; агрегаты кешируются в Redis.
+* **dashboards** — CRUD конфигураций дашбордов.
+"""
+
+TAGS_METADATA = [
+    {"name": "health", "description": "Проверка живости сервиса."},
+    {"name": "metrics", "description": "Эндпоинты метрик с фильтрами."},
+    {"name": "dashboards", "description": "CRUD конфигураций дашбордов."},
+]
 
 
 def create_app() -> FastAPI:
@@ -14,6 +28,8 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version="0.1.0",
+        description=DESCRIPTION,
+        openapi_tags=TAGS_METADATA,
         debug=settings.debug,
     )
 
@@ -27,6 +43,8 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(health.router)
+    app.include_router(metrics.router)
+    app.include_router(dashboards.router)
 
     return app
 

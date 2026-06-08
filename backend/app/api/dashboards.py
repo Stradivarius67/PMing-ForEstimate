@@ -1,0 +1,66 @@
+"""CRUD-эндпоинты конфигураций дашбордов."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.api import schemas
+from app.api.deps import get_db
+from app.models import Dashboard
+
+router = APIRouter(prefix="/dashboards", tags=["dashboards"])
+
+
+def _get_or_404(db: Session, dashboard_id: int) -> Dashboard:
+    dashboard = db.get(Dashboard, dashboard_id)
+    if dashboard is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Дашборд не найден")
+    return dashboard
+
+
+@router.get("", response_model=list[schemas.DashboardOut])
+def list_dashboards(
+    project_id: int | None = Query(None, description="Фильтр по проекту"),
+    db: Session = Depends(get_db),
+):
+    stmt = select(Dashboard).order_by(Dashboard.id)
+    if project_id is not None:
+        stmt = stmt.where(Dashboard.project_id == project_id)
+    return list(db.scalars(stmt).all())
+
+
+@router.post("", response_model=schemas.DashboardOut, status_code=status.HTTP_201_CREATED)
+def create_dashboard(payload: schemas.DashboardCreate, db: Session = Depends(get_db)):
+    dashboard = Dashboard(name=payload.name, project_id=payload.project_id, config=payload.config)
+    db.add(dashboard)
+    db.commit()
+    db.refresh(dashboard)
+    return dashboard
+
+
+@router.get("/{dashboard_id}", response_model=schemas.DashboardOut)
+def get_dashboard(dashboard_id: int, db: Session = Depends(get_db)):
+    return _get_or_404(db, dashboard_id)
+
+
+@router.put("/{dashboard_id}", response_model=schemas.DashboardOut)
+def update_dashboard(
+    dashboard_id: int, payload: schemas.DashboardUpdate, db: Session = Depends(get_db)
+):
+    dashboard = _get_or_404(db, dashboard_id)
+    if payload.name is not None:
+        dashboard.name = payload.name
+    if payload.config is not None:
+        dashboard.config = payload.config
+    db.commit()
+    db.refresh(dashboard)
+    return dashboard
+
+
+@router.delete("/{dashboard_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_dashboard(dashboard_id: int, db: Session = Depends(get_db)):
+    dashboard = _get_or_404(db, dashboard_id)
+    db.delete(dashboard)
+    db.commit()

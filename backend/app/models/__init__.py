@@ -4,6 +4,7 @@
 (нужно для Alembic autogenerate и создания таблиц в тестах).
 """
 
+from app.models.dashboard import Dashboard
 from app.models.enums import (
     CanonicalStatus,
     SourceType,
@@ -22,6 +23,7 @@ __all__ = [
     "SourceType",
     "SprintState",
     "WorkItemType",
+    "Dashboard",
     "Member",
     "Project",
     "Sprint",
