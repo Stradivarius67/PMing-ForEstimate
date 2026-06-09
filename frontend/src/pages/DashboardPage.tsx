@@ -1,38 +1,33 @@
-import { useEffect, useState } from 'react';
+// Дашборд: глобальные фильтры + адаптивная сетка виджетов метрик.
 
-interface HealthResponse {
-  status: string;
-  version: string;
-}
+import { FilterBar } from '../components/FilterBar';
+import { BurndownWidget } from '../components/widgets/BurndownWidget';
+import { DefectRateWidget } from '../components/widgets/DefectRateWidget';
+import { DurationWidget } from '../components/widgets/DurationWidget';
+import { PlannedVsActualWidget } from '../components/widgets/PlannedVsActualWidget';
+import { SlaWidget } from '../components/widgets/SlaWidget';
+import { TeamLoadWidget } from '../components/widgets/TeamLoadWidget';
+import { VelocityWidget } from '../components/widgets/VelocityWidget';
+import { useCycleTime, useLeadTime } from '../hooks/useMetrics';
 
 export function DashboardPage() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<HealthResponse>;
-      })
-      .then(setHealth)
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Неизвестная ошибка'));
-  }, []);
+  const leadTime = useLeadTime();
+  const cycleTime = useCycleTime();
 
   return (
     <section>
-      <h1>Дашборд</h1>
-      <p>Здесь появятся продуктовые и проектные метрики.</p>
+      <h1>Дашборд метрик</h1>
+      <FilterBar />
 
-      <div className="card">
-        <h2>Состояние API</h2>
-        {health && (
-          <p>
-            Статус: <strong>{health.status}</strong> (версия {health.version})
-          </p>
-        )}
-        {error && <p className="error">Не удалось получить статус API: {error}</p>}
-        {!health && !error && <p>Загрузка…</p>}
+      <div className="widget-grid">
+        <DurationWidget title="Lead time" query={leadTime} />
+        <DurationWidget title="Cycle time" query={cycleTime} />
+        <DefectRateWidget />
+        <SlaWidget />
+        <VelocityWidget />
+        <PlannedVsActualWidget />
+        <BurndownWidget />
+        <TeamLoadWidget />
       </div>
     </section>
   );

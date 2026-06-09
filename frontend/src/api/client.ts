@@ -1,0 +1,72 @@
+// HTTP-клиент API метрик. Базовый префикс /api проксируется на backend
+// (Vite dev-server и nginx в проде).
+
+import type {
+  BurndownPoint,
+  DefectRate,
+  DurationStats,
+  Filters,
+  MemberLoad,
+  PlannedVsActual,
+  SlaResult,
+  SprintVelocity,
+} from './types';
+
+const BASE = '/api';
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+function buildQuery(
+  filters: Filters,
+  extra: Record<string, string | number | boolean> = {},
+): string {
+  const params = new URLSearchParams();
+  params.set('project_id', String(filters.projectId));
+  if (filters.teamId != null) params.set('team_id', String(filters.teamId));
+  if (filters.sprintId != null) params.set('sprint_id', String(filters.sprintId));
+  if (filters.dateFrom) params.set('date_from', filters.dateFrom);
+  if (filters.dateTo) params.set('date_to', filters.dateTo);
+  for (const [key, value] of Object.entries(extra)) {
+    params.set(key, String(value));
+  }
+  return params.toString();
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  const res = await fetch(`${BASE}${path}`);
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const body = await res.json();
+      if (body?.detail) detail = typeof body.detail === 'string' ? body.detail : detail;
+    } catch {
+      // тело не JSON — оставляем статус
+    }
+    throw new ApiError(res.status, detail);
+  }
+  return (await res.json()) as T;
+}
+
+export const api = {
+  leadTime: (f: Filters) => getJson<DurationStats>(`/metrics/lead-time?${buildQuery(f)}`),
+  cycleTime: (f: Filters) => getJson<DurationStats>(`/metrics/cycle-time?${buildQuery(f)}`),
+  velocity: (f: Filters) => getJson<SprintVelocity[]>(`/metrics/velocity?${buildQuery(f)}`),
+  plannedVsActual: (f: Filters) =>
+    getJson<PlannedVsActual[]>(`/metrics/planned-vs-actual?${buildQuery(f)}`),
+  defectRate: (f: Filters) => getJson<DefectRate>(`/metrics/defect-rate?${buildQuery(f)}`),
+  teamLoad: (f: Filters) => getJson<MemberLoad[]>(`/metrics/team-load?${buildQuery(f)}`),
+  sla: (f: Filters, targetDays: number, includeOpen: boolean) =>
+    getJson<SlaResult>(
+      `/metrics/sla?${buildQuery(f, { target_days: targetDays, include_open: includeOpen })}`,
+    ),
+  burndown: (sprintId: number, usePoints = true) =>
+    getJson<BurndownPoint[]>(`/metrics/burndown?sprint_id=${sprintId}&use_points=${usePoints}`),
+};

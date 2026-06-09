@@ -67,3 +67,158 @@ body {
 .error {
   color: #cf1124;
 }
+
+/* ---------- Дашборд ---------- */
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  background: #fff;
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  margin: 1rem 0 1.5rem;
+}
+
+.filter-bar label,
+.inline-control {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+  color: #52606d;
+  gap: 0.25rem;
+}
+
+.inline-control {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.filter-bar input,
+.inline-control input {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.inline-control input {
+  width: 6rem;
+}
+
+/* Адаптивная сетка виджетов: 4 колонки → 2 → 1. */
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+}
+
+@media (max-width: 1100px) {
+  .widget-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .widget {
+    grid-column: span 2 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .widget-grid {
+    grid-template-columns: 1fr;
+  }
+  .widget {
+    grid-column: span 1 !important;
+  }
+}
+
+.widget {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.widget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  gap: 0.5rem;
+}
+
+.widget-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.widget-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.widget-refetch {
+  font-size: 0.75rem;
+  color: #9aa5b1;
+}
+
+.widget-body {
+  flex: 1;
+}
+
+.widget-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 160px;
+  color: #7b8794;
+  text-align: center;
+}
+
+.widget-error {
+  color: #cf1124;
+}
+
+.widget-error button {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid #cf1124;
+  background: #fff;
+  color: #cf1124;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.widget-empty {
+  color: #9aa5b1;
+}
+
+.kpi-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+}
+
+.kpi-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #1f2933;
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  color: #7b8794;
+}
