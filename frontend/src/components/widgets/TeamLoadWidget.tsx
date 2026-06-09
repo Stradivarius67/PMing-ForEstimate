@@ -14,10 +14,10 @@ import { useTeamLoad } from '../../hooks/useMetrics';
 import { Widget } from '../Widget';
 import { COLORS } from './shared';
 
-export function TeamLoadWidget() {
+export function TeamLoadWidget({ span = 2 }: { span?: number }) {
   const query = useTeamLoad();
   return (
-    <Widget title="Загрузка команды" query={query} span={2} isEmpty={(d) => d.length === 0}>
+    <Widget title="Загрузка команды" query={query} span={span} isEmpty={(d) => d.length === 0}>
       {(data) => (
         <ResponsiveContainer width="100%" height={240}>
           <BarChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: -16 }}>

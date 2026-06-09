@@ -8,9 +8,16 @@ from sqlalchemy.orm import Session
 
 from app.api import schemas
 from app.api.deps import get_db
+from app.api.schemas import WIDGET_CATALOG
 from app.models import Dashboard
 
 router = APIRouter(prefix="/dashboards", tags=["dashboards"])
+
+
+@router.get("/widget-catalog", response_model=list[schemas.WidgetCatalogItem])
+def widget_catalog():
+    """Каталог доступных виджетов и их параметров — для UI-конструктора."""
+    return WIDGET_CATALOG
 
 
 def _get_or_404(db: Session, dashboard_id: int) -> Dashboard:
@@ -33,7 +40,11 @@ def list_dashboards(
 
 @router.post("", response_model=schemas.DashboardOut, status_code=status.HTTP_201_CREATED)
 def create_dashboard(payload: schemas.DashboardCreate, db: Session = Depends(get_db)):
-    dashboard = Dashboard(name=payload.name, project_id=payload.project_id, config=payload.config)
+    dashboard = Dashboard(
+        name=payload.name,
+        project_id=payload.project_id,
+        config=payload.config.model_dump(),
+    )
     db.add(dashboard)
     db.commit()
     db.refresh(dashboard)
@@ -53,7 +64,7 @@ def update_dashboard(
     if payload.name is not None:
         dashboard.name = payload.name
     if payload.config is not None:
-        dashboard.config = payload.config
+        dashboard.config = payload.config.model_dump()
     db.commit()
     db.refresh(dashboard)
     return dashboard

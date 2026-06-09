@@ -69,3 +69,53 @@ export interface Filters {
   dateFrom?: string;
   dateTo?: string;
 }
+
+// ---------- Конфигурация дашборда (генератор) ----------
+
+export type WidgetType =
+  | 'lead_time'
+  | 'cycle_time'
+  | 'velocity'
+  | 'planned_vs_actual'
+  | 'burndown'
+  | 'sla'
+  | 'defect_rate'
+  | 'team_load';
+
+export interface WidgetSpec {
+  id: string;
+  type: WidgetType;
+  title?: string | null;
+  params: Record<string, unknown>;
+}
+
+export interface DashboardConfig {
+  widgets: WidgetSpec[];
+}
+
+export interface WidgetParamSpec {
+  name: string;
+  type: 'number' | 'boolean';
+  label: string;
+  default: unknown;
+}
+
+export interface WidgetCatalogItem {
+  type: WidgetType;
+  label: string;
+  default_span: number;
+  params: WidgetParamSpec[];
+}
+
+export interface Dashboard {
+  id: number;
+  project_id: number | null;
+  name: string;
+  config: DashboardConfig;
+}
+
+export interface DashboardCreate {
+  name: string;
+  project_id?: number | null;
+  config: DashboardConfig;
+}

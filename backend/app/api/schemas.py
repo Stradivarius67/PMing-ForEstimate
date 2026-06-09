@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import enum
 from datetime import date
 from typing import Any
 
@@ -142,6 +143,91 @@ class MemberLoadOut(BaseModel):
 
 
 # --------------------------------------------------------------------------- #
+# Dashboard config (набор виджетов и их параметры)
+# --------------------------------------------------------------------------- #
+
+
+class WidgetType(str, enum.Enum):
+    """Доступные типы виджетов дашборда."""
+
+    LEAD_TIME = "lead_time"
+    CYCLE_TIME = "cycle_time"
+    VELOCITY = "velocity"
+    PLANNED_VS_ACTUAL = "planned_vs_actual"
+    BURNDOWN = "burndown"
+    SLA = "sla"
+    DEFECT_RATE = "defect_rate"
+    TEAM_LOAD = "team_load"
+
+
+class WidgetSpec(BaseModel):
+    """Описание одного виджета в конфигурации дашборда."""
+
+    id: str = Field(min_length=1, description="Клиентский уникальный id виджета")
+    type: WidgetType
+    title: str | None = Field(default=None, max_length=255)
+    # Параметры конкретного виджета (например, SLA: target_days/include_open).
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+class DashboardConfig(BaseModel):
+    """Конфигурация дашборда — упорядоченный набор виджетов."""
+
+    widgets: list[WidgetSpec] = Field(default_factory=list)
+
+
+class WidgetParamSpec(BaseModel):
+    """Описание настраиваемого параметра виджета (для UI-конструктора)."""
+
+    name: str
+    type: str  # "number" | "boolean"
+    label: str
+    default: Any = None
+
+
+class WidgetCatalogItem(BaseModel):
+    """Элемент каталога виджетов: тип, подпись, ширина, настраиваемые параметры."""
+
+    type: WidgetType
+    label: str
+    default_span: int = 1
+    params: list[WidgetParamSpec] = Field(default_factory=list)
+
+
+#: Каталог виджетов — источник правды для UI-конструктора.
+WIDGET_CATALOG: list[WidgetCatalogItem] = [
+    WidgetCatalogItem(type=WidgetType.LEAD_TIME, label="Lead time", default_span=1),
+    WidgetCatalogItem(type=WidgetType.CYCLE_TIME, label="Cycle time", default_span=1),
+    WidgetCatalogItem(type=WidgetType.VELOCITY, label="Velocity", default_span=2),
+    WidgetCatalogItem(type=WidgetType.PLANNED_VS_ACTUAL, label="Planned vs Actual", default_span=2),
+    WidgetCatalogItem(
+        type=WidgetType.BURNDOWN,
+        label="Burndown",
+        default_span=2,
+        params=[
+            WidgetParamSpec(name="sprint_id", type="number", label="Sprint ID", default=None),
+            WidgetParamSpec(
+                name="use_points", type="boolean", label="По story points", default=True
+            ),
+        ],
+    ),
+    WidgetCatalogItem(
+        type=WidgetType.SLA,
+        label="SLA compliance",
+        default_span=1,
+        params=[
+            WidgetParamSpec(name="target_days", type="number", label="Порог, дн.", default=5),
+            WidgetParamSpec(
+                name="include_open", type="boolean", label="С учётом открытых", default=False
+            ),
+        ],
+    ),
+    WidgetCatalogItem(type=WidgetType.DEFECT_RATE, label="Defect rate", default_span=1),
+    WidgetCatalogItem(type=WidgetType.TEAM_LOAD, label="Загрузка команды", default_span=2),
+]
+
+
+# --------------------------------------------------------------------------- #
 # Dashboards CRUD
 # --------------------------------------------------------------------------- #
 
@@ -149,18 +235,18 @@ class MemberLoadOut(BaseModel):
 class DashboardCreate(BaseModel):
     name: str = Field(min_length=1, max_length=255)
     project_id: int | None = None
-    config: dict[str, Any] = Field(default_factory=dict)
+    config: DashboardConfig = Field(default_factory=DashboardConfig)
 
 
 class DashboardUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=255)
-    config: dict[str, Any] | None = None
+    config: DashboardConfig | None = None
 
 
 class DashboardOut(BaseModel):
     id: int
     project_id: int | None
     name: str
-    config: dict[str, Any]
+    config: DashboardConfig
 
     model_config = {"from_attributes": True}

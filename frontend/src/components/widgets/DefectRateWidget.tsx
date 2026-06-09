@@ -5,10 +5,10 @@ import { useDefectRate } from '../../hooks/useMetrics';
 import { Widget } from '../Widget';
 import { COLORS, Kpi, fmtPercent } from './shared';
 
-export function DefectRateWidget() {
+export function DefectRateWidget({ span = 1 }: { span?: number }) {
   const query = useDefectRate();
   return (
-    <Widget title="Defect rate" query={query} isEmpty={(d) => d.total === 0}>
+    <Widget title="Defect rate" query={query} span={span} isEmpty={(d) => d.total === 0}>
       {(d) => {
         const data = [
           { name: 'Дефекты', value: d.defects },

@@ -186,15 +186,19 @@ def test_missing_project_id_returns_422(client: tuple[TestClient, Session]) -> N
 def test_dashboard_crud(client: tuple[TestClient, Session]) -> None:
     api, _ = client
 
-    created = api.post(
-        "/dashboards",
-        json={"name": "Team board", "config": {"widgets": ["lead_time"]}},
-    )
+    config = {
+        "widgets": [
+            {"id": "w1", "type": "lead_time", "params": {}},
+            {"id": "w2", "type": "sla", "params": {"target_days": 3, "include_open": False}},
+        ]
+    }
+    created = api.post("/dashboards", json={"name": "Team board", "config": config})
     assert created.status_code == 201
     dash = created.json()
     dash_id = dash["id"]
     assert dash["name"] == "Team board"
-    assert dash["config"] == {"widgets": ["lead_time"]}
+    assert dash["config"]["widgets"][1]["type"] == "sla"
+    assert dash["config"]["widgets"][1]["params"]["target_days"] == 3
 
     listed = api.get("/dashboards")
     assert listed.status_code == 200
@@ -206,11 +210,29 @@ def test_dashboard_crud(client: tuple[TestClient, Session]) -> None:
     updated = api.put(f"/dashboards/{dash_id}", json={"name": "Renamed"})
     assert updated.status_code == 200
     assert updated.json()["name"] == "Renamed"
-    assert updated.json()["config"] == {"widgets": ["lead_time"]}  # не затёрт
+    assert len(updated.json()["config"]["widgets"]) == 2  # не затёрт
 
     deleted = api.delete(f"/dashboards/{dash_id}")
     assert deleted.status_code == 204
     assert api.get(f"/dashboards/{dash_id}").status_code == 404
+
+
+def test_dashboard_rejects_unknown_widget_type(client: tuple[TestClient, Session]) -> None:
+    api, _ = client
+    bad = {"name": "X", "config": {"widgets": [{"id": "w1", "type": "not_a_widget"}]}}
+    assert api.post("/dashboards", json=bad).status_code == 422
+
+
+def test_widget_catalog(client: tuple[TestClient, Session]) -> None:
+    api, _ = client
+    resp = api.get("/dashboards/widget-catalog")
+    assert resp.status_code == 200
+    catalog = resp.json()
+    types = {item["type"] for item in catalog}
+    assert {"lead_time", "velocity", "sla", "burndown"} <= types
+    sla = next(item for item in catalog if item["type"] == "sla")
+    param_names = {p["name"] for p in sla["params"]}
+    assert "target_days" in param_names
 
 
 def test_openapi_lists_endpoints(client: tuple[TestClient, Session]) -> None:

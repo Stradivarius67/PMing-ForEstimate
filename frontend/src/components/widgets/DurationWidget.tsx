@@ -17,12 +17,14 @@ import { COLORS, Kpi, fmtNumber } from './shared';
 export function DurationWidget({
   title,
   query,
+  span = 1,
 }: {
   title: string;
   query: UseQueryResult<DurationStats>;
+  span?: number;
 }) {
   return (
-    <Widget title={title} query={query} isEmpty={(d) => d.count === 0}>
+    <Widget title={title} query={query} span={span} isEmpty={(d) => d.count === 0}>
       {(d) => {
         const data = [
           { name: 'p50', days: d.p50 ?? 0 },

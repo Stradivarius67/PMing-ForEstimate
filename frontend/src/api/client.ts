@@ -3,6 +3,8 @@
 
 import type {
   BurndownPoint,
+  Dashboard,
+  DashboardCreate,
   DefectRate,
   DurationStats,
   Filters,
@@ -10,6 +12,7 @@ import type {
   PlannedVsActual,
   SlaResult,
   SprintVelocity,
+  WidgetCatalogItem,
 } from './types';
 
 const BASE = '/api';
@@ -40,18 +43,31 @@ function buildQuery(
   return params.toString();
 }
 
+async function parseError(res: Response): Promise<never> {
+  let detail = `HTTP ${res.status}`;
+  try {
+    const body = await res.json();
+    if (body?.detail) detail = typeof body.detail === 'string' ? body.detail : detail;
+  } catch {
+    // тело не JSON — оставляем статус
+  }
+  throw new ApiError(res.status, detail);
+}
+
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE}${path}`);
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`;
-    try {
-      const body = await res.json();
-      if (body?.detail) detail = typeof body.detail === 'string' ? body.detail : detail;
-    } catch {
-      // тело не JSON — оставляем статус
-    }
-    throw new ApiError(res.status, detail);
-  }
+  if (!res.ok) return parseError(res);
+  return (await res.json()) as T;
+}
+
+async function sendJson<T>(path: string, method: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) return parseError(res);
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 
@@ -69,4 +85,11 @@ export const api = {
     ),
   burndown: (sprintId: number, usePoints = true) =>
     getJson<BurndownPoint[]>(`/metrics/burndown?sprint_id=${sprintId}&use_points=${usePoints}`),
+
+  // Каталог виджетов и пресеты дашбордов.
+  widgetCatalog: () => getJson<WidgetCatalogItem[]>('/dashboards/widget-catalog'),
+  listDashboards: () => getJson<Dashboard[]>('/dashboards'),
+  createDashboard: (payload: DashboardCreate) =>
+    sendJson<Dashboard>('/dashboards', 'POST', payload),
+  deleteDashboard: (id: number) => sendJson<void>(`/dashboards/${id}`, 'DELETE'),
 };

@@ -1,30 +1,29 @@
 // SLA compliance: KPI доли соответствия + столбцы «в срок / нарушено».
-// Целевой порог настраивается контролом в шапке.
+// Параметры (порог, учёт открытых) задаются в конфигурации виджета.
 
-import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useSla } from '../../hooks/useMetrics';
 import { Widget } from '../Widget';
 import { COLORS, Kpi, fmtPercent } from './shared';
 
-export function SlaWidget() {
-  const [targetDays, setTargetDays] = useState(5);
-  const query = useSla(targetDays, false);
-
-  const controls = (
-    <label className="inline-control">
-      Порог, дн.
-      <input
-        type="number"
-        min={1}
-        value={targetDays}
-        onChange={(e) => setTargetDays(Number(e.target.value) || 1)}
-      />
-    </label>
-  );
+export function SlaWidget({
+  params = {},
+  span = 1,
+}: {
+  params?: Record<string, unknown>;
+  span?: number;
+}) {
+  const targetDays = typeof params.target_days === 'number' ? params.target_days : 5;
+  const includeOpen = params.include_open === true;
+  const query = useSla(targetDays, includeOpen);
 
   return (
-    <Widget title="SLA compliance" query={query} controls={controls} isEmpty={(d) => d.total === 0}>
+    <Widget
+      title={`SLA (${targetDays} дн.)`}
+      query={query}
+      span={span}
+      isEmpty={(d) => d.total === 0}
+    >
       {(d) => {
         const data = [
           { name: 'В срок', count: d.within },

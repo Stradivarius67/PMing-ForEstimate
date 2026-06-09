@@ -1,33 +1,78 @@
-// Дашборд: глобальные фильтры + адаптивная сетка виджетов метрик.
+// Дашборд-генератор: фильтры, конструктор виджетов, экспорт и сетка,
+// отрисованная из конфигурации.
 
+import { useRef, useState } from 'react';
 import { FilterBar } from '../components/FilterBar';
-import { BurndownWidget } from '../components/widgets/BurndownWidget';
-import { DefectRateWidget } from '../components/widgets/DefectRateWidget';
-import { DurationWidget } from '../components/widgets/DurationWidget';
-import { PlannedVsActualWidget } from '../components/widgets/PlannedVsActualWidget';
-import { SlaWidget } from '../components/widgets/SlaWidget';
-import { TeamLoadWidget } from '../components/widgets/TeamLoadWidget';
-import { VelocityWidget } from '../components/widgets/VelocityWidget';
-import { useCycleTime, useLeadTime } from '../hooks/useMetrics';
+import { BuilderPanel } from '../builder/BuilderPanel';
+import { useDashboardConfig } from '../builder/useDashboardConfig';
+import { exportMetricsToCsv, exportToPdf, exportToPng } from '../export/exportDashboard';
+import { useFilters } from '../filters/FiltersContext';
+import { WIDGET_REGISTRY } from '../widgets/registry';
 
 export function DashboardPage() {
-  const leadTime = useLeadTime();
-  const cycleTime = useCycleTime();
+  const { filters } = useFilters();
+  const builder = useDashboardConfig();
+  const [showBuilder, setShowBuilder] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  const withBusy = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    try {
+      await fn();
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <section>
-      <h1>Дашборд метрик</h1>
+      <div className="dashboard-toolbar">
+        <h1>Дашборд метрик</h1>
+        <div className="toolbar-actions">
+          <button onClick={() => setShowBuilder((v) => !v)}>
+            {showBuilder ? 'Скрыть конструктор' : 'Конструктор'}
+          </button>
+          <button
+            disabled={busy}
+            onClick={() => gridRef.current && withBusy(() => exportToPng(gridRef.current!))}
+          >
+            PNG
+          </button>
+          <button
+            disabled={busy}
+            onClick={() => gridRef.current && withBusy(() => exportToPdf(gridRef.current!))}
+          >
+            PDF
+          </button>
+          <button disabled={busy} onClick={() => withBusy(() => exportMetricsToCsv(filters))}>
+            CSV
+          </button>
+        </div>
+      </div>
+
       <FilterBar />
 
-      <div className="widget-grid">
-        <DurationWidget title="Lead time" query={leadTime} />
-        <DurationWidget title="Cycle time" query={cycleTime} />
-        <DefectRateWidget />
-        <SlaWidget />
-        <VelocityWidget />
-        <PlannedVsActualWidget />
-        <BurndownWidget />
-        <TeamLoadWidget />
+      <div className={showBuilder ? 'dashboard-layout with-builder' : 'dashboard-layout'}>
+        {showBuilder && (
+          <BuilderPanel
+            config={builder.config}
+            addWidget={builder.addWidget}
+            removeWidget={builder.removeWidget}
+            moveWidget={builder.moveWidget}
+            updateParams={builder.updateParams}
+            replaceConfig={builder.replaceConfig}
+          />
+        )}
+
+        <div className="widget-grid" ref={gridRef}>
+          {builder.config.widgets.map((spec) => {
+            const entry = WIDGET_REGISTRY[spec.type];
+            if (!entry) return null;
+            const { Component } = entry;
+            return <Component key={spec.id} params={spec.params} span={entry.defaultSpan} />;
+          })}
+        </div>
       </div>
     </section>
   );
