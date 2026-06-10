@@ -1,7 +1,9 @@
 // HTTP-клиент API метрик. Базовый префикс /api проксируется на backend
 // (Vite dev-server и nginx в проде).
 
+import { clearToken, getToken } from '../auth/token';
 import type {
+  AuthToken,
   BurndownPoint,
   Dashboard,
   DashboardCreate,
@@ -10,12 +12,19 @@ import type {
   Filters,
   MemberLoad,
   PlannedVsActual,
+  ProjectSummary,
   SlaResult,
   SprintVelocity,
+  User,
   WidgetCatalogItem,
 } from './types';
 
 const BASE = '/api';
+
+function authHeaders(): Record<string, string> {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
 
 export class ApiError extends Error {
   constructor(
@@ -44,6 +53,7 @@ function buildQuery(
 }
 
 async function parseError(res: Response): Promise<never> {
+  if (res.status === 401) clearToken();
   let detail = `HTTP ${res.status}`;
   try {
     const body = await res.json();
@@ -55,7 +65,7 @@ async function parseError(res: Response): Promise<never> {
 }
 
 async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}${path}`);
+  const res = await fetch(`${BASE}${path}`, { headers: authHeaders() });
   if (!res.ok) return parseError(res);
   return (await res.json()) as T;
 }
@@ -63,7 +73,7 @@ async function getJson<T>(path: string): Promise<T> {
 async function sendJson<T>(path: string, method: string, body?: unknown): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!res.ok) return parseError(res);
@@ -85,6 +95,20 @@ export const api = {
     ),
   burndown: (sprintId: number, usePoints = true) =>
     getJson<BurndownPoint[]>(`/metrics/burndown?sprint_id=${sprintId}&use_points=${usePoints}`),
+
+  // Аутентификация и проекты.
+  register: (email: string, password: string, fullName?: string) =>
+    sendJson<User>('/auth/register', 'POST', {
+      email,
+      password,
+      full_name: fullName ?? null,
+    }),
+  login: (email: string, password: string) =>
+    sendJson<AuthToken>('/auth/login', 'POST', { email, password }),
+  me: () => getJson<User>('/auth/me'),
+  listProjects: () => getJson<ProjectSummary[]>('/projects'),
+  createProject: (key: string, name: string) =>
+    sendJson<ProjectSummary>('/projects', 'POST', { key, name }),
 
   // Каталог виджетов и пресеты дашбордов.
   widgetCatalog: () => getJson<WidgetCatalogItem[]>('/dashboards/widget-catalog'),

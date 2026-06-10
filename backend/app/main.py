@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import dashboards, health, metrics
+from app.api import auth, dashboards, health, metrics, projects
 from app.core.config import get_settings
 
 DESCRIPTION = """
@@ -16,6 +16,8 @@ API сервиса **PM Metrics** — продуктовые и проектны
 
 TAGS_METADATA = [
     {"name": "health", "description": "Проверка живости сервиса."},
+    {"name": "auth", "description": "Регистрация и вход (JWT)."},
+    {"name": "projects", "description": "Проекты и доступ по членству."},
     {"name": "metrics", "description": "Эндпоинты метрик с фильтрами."},
     {"name": "dashboards", "description": "CRUD конфигураций дашбордов."},
 ]
@@ -43,6 +45,8 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(health.router)
+    app.include_router(auth.router)
+    app.include_router(projects.router)
     app.include_router(metrics.router)
     app.include_router(dashboards.router)
 

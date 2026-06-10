@@ -14,9 +14,16 @@ from sqlalchemy.orm import Session
 
 from app import cache
 from app.api import schemas
-from app.api.deps import MetricFilters, common_filters, get_db
+from app.api.deps import (
+    MetricFilters,
+    ensure_project_access,
+    get_current_user,
+    get_db,
+    verified_filters,
+)
 from app.metrics import service
 from app.metrics.sla import SlaConfig
+from app.models import Sprint, User
 
 router = APIRouter(prefix="/metrics", tags=["metrics"])
 
@@ -28,7 +35,7 @@ def _cached(metric: str, filters: MetricFilters, extra: dict[str, Any], compute:
 
 
 @router.get("/lead-time", response_model=schemas.DurationStatsOut)
-def lead_time(filters: MetricFilters = Depends(common_filters), db: Session = Depends(get_db)):
+def lead_time(filters: MetricFilters = Depends(verified_filters), db: Session = Depends(get_db)):
     def compute() -> dict[str, Any]:
         result = service.lead_time(
             db,
@@ -44,7 +51,7 @@ def lead_time(filters: MetricFilters = Depends(common_filters), db: Session = De
 
 
 @router.get("/cycle-time", response_model=schemas.DurationStatsOut)
-def cycle_time(filters: MetricFilters = Depends(common_filters), db: Session = Depends(get_db)):
+def cycle_time(filters: MetricFilters = Depends(verified_filters), db: Session = Depends(get_db)):
     def compute() -> dict[str, Any]:
         result = service.cycle_time(
             db,
@@ -60,7 +67,7 @@ def cycle_time(filters: MetricFilters = Depends(common_filters), db: Session = D
 
 
 @router.get("/velocity", response_model=list[schemas.SprintVelocityOut])
-def velocity(filters: MetricFilters = Depends(common_filters), db: Session = Depends(get_db)):
+def velocity(filters: MetricFilters = Depends(verified_filters), db: Session = Depends(get_db)):
     def compute() -> list[dict[str, Any]]:
         result = service.velocity(
             db, filters.project_id, team_id=filters.team_id, sprint_id=filters.sprint_id
@@ -74,8 +81,13 @@ def velocity(filters: MetricFilters = Depends(common_filters), db: Session = Dep
 def burndown(
     sprint_id: int = Query(..., description="ID спринта"),
     use_points: bool = Query(True, description="Считать по story points (иначе по числу задач)"),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    # Доступ проверяем через проект спринта.
+    sprint = db.get(Sprint, sprint_id)
+    if sprint is not None:
+        ensure_project_access(db, user, sprint.project_id)
     # burndown привязан к спринту, поэтому собственный кеш-ключ (по sprint_id).
     key = cache.build_key("burndown", sprint_id, {"use_points": use_points})
 
@@ -88,7 +100,7 @@ def burndown(
 
 @router.get("/planned-vs-actual", response_model=list[schemas.PlannedVsActualOut])
 def planned_vs_actual(
-    filters: MetricFilters = Depends(common_filters), db: Session = Depends(get_db)
+    filters: MetricFilters = Depends(verified_filters), db: Session = Depends(get_db)
 ):
     def compute() -> list[dict[str, Any]]:
         result = service.planned_vs_actual(
@@ -100,7 +112,7 @@ def planned_vs_actual(
 
 
 @router.get("/defect-rate", response_model=schemas.DefectRateOut)
-def defect_rate(filters: MetricFilters = Depends(common_filters), db: Session = Depends(get_db)):
+def defect_rate(filters: MetricFilters = Depends(verified_filters), db: Session = Depends(get_db)):
     def compute() -> dict[str, Any]:
         result = service.defect_rate(
             db,
@@ -117,7 +129,7 @@ def defect_rate(filters: MetricFilters = Depends(common_filters), db: Session = 
 
 @router.get("/sla", response_model=schemas.SlaResultOut)
 def sla(
-    filters: MetricFilters = Depends(common_filters),
+    filters: MetricFilters = Depends(verified_filters),
     target_days: float = Query(..., gt=0, description="Целевой порог SLA в днях"),
     include_open: bool = Query(False, description="Учитывать незавершённые (просроченные) задачи"),
     db: Session = Depends(get_db),
@@ -141,7 +153,7 @@ def sla(
 
 
 @router.get("/team-load", response_model=list[schemas.MemberLoadOut])
-def team_load(filters: MetricFilters = Depends(common_filters), db: Session = Depends(get_db)):
+def team_load(filters: MetricFilters = Depends(verified_filters), db: Session = Depends(get_db)):
     def compute() -> list[dict[str, Any]]:
         result = service.team_load(db, filters.project_id, team_id=filters.team_id)
         return [schemas.MemberLoadOut.from_obj(m).model_dump(mode="json") for m in result]

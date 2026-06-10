@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     cache_enabled: bool = True
     metrics_cache_ttl: int = 300  # секунды
 
+    # Аутентификация (JWT).
+    secret_key: str = "change-me-in-production"  # переопределить через env в проде
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60 * 24  # сутки
+
 
 @lru_cache
 def get_settings() -> Settings:

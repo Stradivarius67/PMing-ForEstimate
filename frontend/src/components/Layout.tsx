@@ -1,8 +1,21 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 
-const navItems = [{ to: '/dashboard', label: 'Дашборд' }];
+const navItems = [
+  { to: '/dashboard', label: 'Дашборд' },
+  { to: '/projects', label: 'Проекты' },
+  { to: '/settings', label: 'Настройки' },
+];
 
 export function Layout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const onLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -18,6 +31,14 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+        <div className="sidebar-user">
+          <span className="sidebar-email" title={user?.email}>
+            {user?.email}
+          </span>
+          <button className="link-button" onClick={onLogout}>
+            Выйти
+          </button>
+        </div>
       </aside>
       <main className="content">
         <Outlet />

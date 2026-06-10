@@ -395,3 +395,163 @@ button:disabled {
     max-height: none;
   }
 }
+
+/* ---------- Авторизация и навигация ---------- */
+
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7fa;
+}
+
+.auth-card {
+  background: #fff;
+  padding: 2rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.auth-card h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.auth-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: #52606d;
+}
+
+.auth-card input {
+  padding: 0.5rem;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.auth-card button[type='submit'] {
+  padding: 0.55rem;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.auth-card button[type='submit']:disabled {
+  opacity: 0.6;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0;
+}
+
+.centered-state {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #7b8794;
+}
+
+.sidebar-user {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #3e4c59;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sidebar-email {
+  font-size: 0.78rem;
+  color: #cbd2d9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-user .link-button {
+  color: #9aa5b1;
+  text-align: left;
+}
+
+/* ---------- Проекты / настройки ---------- */
+
+.projects-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 560px;
+}
+
+.project-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+
+.project-item:hover {
+  background: #eef2f7;
+}
+
+.project-role {
+  font-size: 0.75rem;
+  color: #7b8794;
+  text-transform: uppercase;
+}
+
+.project-create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 560px;
+  margin-top: 1rem;
+}
+
+.project-create input {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+}
+
+.project-create button,
+.settings-page button {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #cbd2d9;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.settings-page .card {
+  max-width: 480px;
+}
+
+button.danger {
+  border-color: #cf1124;
+  color: #cf1124;
+}

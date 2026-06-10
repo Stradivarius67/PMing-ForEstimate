@@ -6,11 +6,12 @@ from collections.abc import Iterator
 from datetime import date, datetime
 
 import pytest
+from app.api.deps import get_current_user
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
-from app.models import Member, Project, Sprint, StatusTransition, Team, WorkItem
+from app.models import Member, Project, Sprint, StatusTransition, Team, User, WorkItem
 from app.models.enums import CanonicalStatus, SourceType, WorkItemType
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -103,7 +104,12 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[TestClient, Sessio
         finally:
             db.close()
 
+    # Аутентификацию подменяем суперпользователем (доступ без членства).
+    test_user = User(email="test@pm.local", hashed_password="x", is_superuser=True)
+    test_user.id = 1
+
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = lambda: test_user
     monkeypatch.setattr(get_settings(), "cache_enabled", False)
 
     seed_session = TestingSession()

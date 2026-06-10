@@ -119,3 +119,24 @@ export interface DashboardCreate {
   project_id?: number | null;
   config: DashboardConfig;
 }
+
+// ---------- Auth & projects ----------
+
+export interface User {
+  id: number;
+  email: string;
+  full_name: string | null;
+  is_active: boolean;
+}
+
+export interface AuthToken {
+  access_token: string;
+  token_type: string;
+}
+
+export interface ProjectSummary {
+  id: number;
+  key: string;
+  name: string;
+  role: string | null;
+}

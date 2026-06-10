@@ -250,3 +250,42 @@ class DashboardOut(BaseModel):
     config: DashboardConfig
 
     model_config = {"from_attributes": True}
+
+
+# --------------------------------------------------------------------------- #
+# Auth & projects
+# --------------------------------------------------------------------------- #
+
+
+class UserCreate(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=8, max_length=128)
+    full_name: str | None = Field(default=None, max_length=255)
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+class UserOut(BaseModel):
+    id: int
+    email: str
+    full_name: str | None
+    is_active: bool
+
+    model_config = {"from_attributes": True}
+
+
+class ProjectOut(BaseModel):
+    id: int
+    key: str
+    name: str
+    role: str | None = None  # роль текущего пользователя в проекте
+
+    model_config = {"from_attributes": True}

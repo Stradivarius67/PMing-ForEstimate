@@ -22,6 +22,7 @@ module.exports = {
       files: [
         'src/widgets/registry.tsx',
         'src/filters/FiltersContext.tsx',
+        'src/auth/AuthContext.tsx',
         'src/components/widgets/shared.tsx',
       ],
       rules: { 'react-refresh/only-export-components': 'off' },
