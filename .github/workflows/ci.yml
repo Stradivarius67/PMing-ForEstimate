@@ -58,5 +58,8 @@ jobs:
       - name: Prettier (format check)
         run: npm run format:check
 
+      - name: Unit tests (vitest)
+        run: npm test
+
       - name: Build
         run: npm run build

@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, dashboards, health, metrics, projects
+from app.api import auth, dashboards, health, imports, metrics, projects
 from app.core.config import get_settings
 from app.core.observability import init_sentry, setup_logging
 
@@ -50,6 +50,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(projects.router)
+    app.include_router(imports.router)
     app.include_router(metrics.router)
     app.include_router(dashboards.router)
 

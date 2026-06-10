@@ -289,3 +289,12 @@ class ProjectOut(BaseModel):
     role: str | None = None  # роль текущего пользователя в проекте
 
     model_config = {"from_attributes": True}
+
+
+class ImportReport(BaseModel):
+    """Итог импорта CSV в проект."""
+
+    created: int
+    updated: int
+    total: int
+    row_errors: list[str] = Field(default_factory=list)
