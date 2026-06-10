@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24  # сутки
 
+    # Наблюдаемость.
+    log_level: str = "INFO"
+    sentry_dsn: str | None = None  # если задан — включается Sentry
+
 
 @lru_cache
 def get_settings() -> Settings:

@@ -87,6 +87,68 @@ pre-commit install
 pre-commit run --all-files
 ```
 
+## Self-hosted развёртывание
+
+### Требования
+
+- Docker + Docker Compose v2.
+- Домен/обратный прокси (опционально) для HTTPS.
+
+### Окружения и секреты
+
+Конфигурация задаётся через переменные окружения (см. `backend/.env.example` и
+`infra/.env.production.example`). Ключевые переменные:
+
+| Переменная        | Назначение                                              |
+| ----------------- | ------------------------------------------------------- |
+| `DATABASE_URL`    | строка подключения к Postgres (`postgresql+psycopg://`) |
+| `REDIS_URL`       | подключение к Redis (кеш + очередь)                     |
+| `SECRET_KEY`      | секрет для подписи JWT — **обязательно** сменить в проде |
+| `LOG_LEVEL`       | уровень логирования (`INFO`/`DEBUG`/`WARNING`)          |
+| `SENTRY_DSN`      | DSN Sentry; если задан — включается трекинг ошибок      |
+
+Сгенерировать секрет: `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+
+**Никогда не коммитьте** реальные `.env`-файлы — в репозитории только `*.example`.
+В CI/CD секреты задаются через GitHub Environments (`production`): `DATABASE_URL`,
+`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`.
+
+### Запуск в продакшене
+
+```bash
+cd infra
+cp .env.production.example .env.production   # заполнить секреты
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production pull
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production up -d
+```
+
+Поднимаются: `backend`, `worker` (фоновая синхронизация), `frontend` (nginx со
+статикой), `postgres`, `redis`. Прод-оверрей использует готовые образы из GHCR,
+включает `restart: always` и не публикует порты БД/Redis наружу.
+
+### Миграции БД
+
+Применяются автоматически в CD-пайплайне (job `migrate`), либо вручную:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm backend alembic upgrade head
+```
+
+### Мониторинг
+
+- **Liveness:** `GET /health` — жив ли процесс (для k8s/Docker healthcheck).
+- **Readiness:** `GET /health/ready` — проверяет Postgres (обязателен, иначе 503)
+  и Redis (опционален). Удобно для проб готовности и балансировщика.
+- **Логи:** структурированные, уровень через `LOG_LEVEL`; собираются стандартным
+  драйвером логов Docker (`docker compose logs -f`).
+- **Sentry:** при заданном `SENTRY_DSN` ошибки и трейсы уходят в Sentry.
+
+### CI/CD
+
+- **CI** (`.github/workflows/ci.yml`): на каждый PR — линт и тесты (backend + frontend).
+- **CD** (`.github/workflows/cd.yml`): на push в `main`/тег `v*` — сборка и публикация
+  образов backend/frontend в GHCR, прогон миграций, деплой на сервер по SSH.
+
 ## Лицензия
 
 [MIT](LICENSE).

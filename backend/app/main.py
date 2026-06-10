@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import auth, dashboards, health, metrics, projects
 from app.core.config import get_settings
+from app.core.observability import init_sentry, setup_logging
 
 DESCRIPTION = """
 API сервиса **PM Metrics** — продуктовые и проектные метрики.
@@ -26,6 +27,8 @@ TAGS_METADATA = [
 def create_app() -> FastAPI:
     """Фабрика приложения: собирает FastAPI, middleware и роутеры."""
     settings = get_settings()
+    setup_logging(settings)
+    init_sentry(settings)
 
     app = FastAPI(
         title=settings.app_name,

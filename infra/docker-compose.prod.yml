@@ -1,0 +1,29 @@
+# Продакшен-оверрей: использует готовые образы из GHCR вместо локальной сборки,
+# подключает .env.production, добавляет restart-политику и убирает публикацию
+# портов БД/Redis наружу.
+#
+# Запуск:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production up -d
+
+services:
+  postgres:
+    restart: always
+    ports: [] # не публикуем наружу в проде
+
+  redis:
+    restart: always
+    ports: []
+
+  backend:
+    image: ${BACKEND_IMAGE:?set BACKEND_IMAGE}
+    restart: always
+    env_file: .env.production
+
+  worker:
+    image: ${BACKEND_IMAGE:?set BACKEND_IMAGE}
+    restart: always
+    env_file: .env.production
+
+  frontend:
+    image: ${FRONTEND_IMAGE:?set FRONTEND_IMAGE}
+    restart: always

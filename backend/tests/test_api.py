@@ -248,3 +248,12 @@ def test_openapi_lists_endpoints(client: tuple[TestClient, Session]) -> None:
     paths = schema.json()["paths"]
     assert "/metrics/lead-time" in paths
     assert "/dashboards" in paths
+
+
+def test_readiness_reports_database_up(client: tuple[TestClient, Session]) -> None:
+    api, _ = client
+    resp = api.get("/health/ready")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "ready"
+    assert body["checks"]["database"] is True
