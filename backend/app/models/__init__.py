@@ -11,6 +11,7 @@ from app.models.enums import (
     SprintState,
     WorkItemType,
 )
+from app.models.estimate import Estimate, EstimateExample, EstimateTemplate
 from app.models.member import Member
 from app.models.project import Project
 from app.models.sprint import Sprint
@@ -25,6 +26,9 @@ __all__ = [
     "SprintState",
     "WorkItemType",
     "Dashboard",
+    "Estimate",
+    "EstimateExample",
+    "EstimateTemplate",
     "Member",
     "Project",
     "Sprint",

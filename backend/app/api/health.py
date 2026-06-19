@@ -56,3 +56,12 @@ def readiness(response: Response, db: Session = Depends(get_db)) -> ReadinessRes
     if not ready:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     return ReadinessResponse(status="ready" if ready else "unavailable", checks=checks)
+
+
+@router.get("/health/llm", summary="Доступность локальной LLM и моделей")
+def llm_health() -> dict:
+    """Состояние локальной модели: доступность Ollama и наличие нужных моделей."""
+    from app.llm.client import LLMClient  # локальный импорт: AI-слой опционален
+
+    with LLMClient() as client:
+        return client.health()

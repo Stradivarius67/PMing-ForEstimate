@@ -1,0 +1,5 @@
+"""Клиенты локальной LLM и эмбеддингов (Ollama)."""
+
+from app.llm.client import LLMClient, LLMError
+
+__all__ = ["LLMClient", "LLMError"]

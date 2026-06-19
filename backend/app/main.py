@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, dashboards, health, imports, metrics, projects
+from app.api import auth, dashboards, estimation, health, imports, metrics, projects
 from app.core.config import get_settings
 from app.core.observability import init_sentry, setup_logging
 
@@ -13,6 +13,7 @@ API сервиса **PM Metrics** — продуктовые и проектны
 * **metrics** — расчёт метрик (lead/cycle time, velocity, burndown, SLA и др.)
   с фильтрами по проекту, периоду, команде и спринту; агрегаты кешируются в Redis.
 * **dashboards** — CRUD конфигураций дашбордов.
+* **estimation** — AI-оценка проектов: корпус смет (RAG) + агент + расчёт итогов.
 """
 
 TAGS_METADATA = [
@@ -21,6 +22,7 @@ TAGS_METADATA = [
     {"name": "projects", "description": "Проекты и доступ по членству."},
     {"name": "metrics", "description": "Эндпоинты метрик с фильтрами."},
     {"name": "dashboards", "description": "CRUD конфигураций дашбордов."},
+    {"name": "estimation", "description": "AI-оценка проектов по корпусу и шаблону."},
 ]
 
 
@@ -41,7 +43,7 @@ def create_app() -> FastAPI:
     # CORS для локальной разработки фронтенда (Vite dev-server).
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:5173"],
+        allow_origins=settings.cors_origins_list,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -53,6 +55,7 @@ def create_app() -> FastAPI:
     app.include_router(imports.router)
     app.include_router(metrics.router)
     app.include_router(dashboards.router)
+    app.include_router(estimation.router)
 
     return app
 
