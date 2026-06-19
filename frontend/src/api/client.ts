@@ -9,6 +9,12 @@ import type {
   DashboardCreate,
   DefectRate,
   DurationStats,
+  EstimateExampleIn,
+  EstimateExampleOut,
+  EstimateRequest,
+  EstimateResponse,
+  EstimateTemplate,
+  EstimateTemplateIn,
   Filters,
   MemberLoad,
   PlannedVsActual,
@@ -116,4 +122,14 @@ export const api = {
   createDashboard: (payload: DashboardCreate) =>
     sendJson<Dashboard>('/dashboards', 'POST', payload),
   deleteDashboard: (id: number) => sendJson<void>(`/dashboards/${id}`, 'DELETE'),
+
+  // AI-оценка проектов.
+  listExamples: () => getJson<EstimateExampleOut[]>('/estimation/examples'),
+  addExample: (body: EstimateExampleIn) =>
+    sendJson<EstimateExampleOut>('/estimation/examples', 'POST', body),
+  listTemplates: () => getJson<EstimateTemplate[]>('/estimation/templates'),
+  createTemplate: (body: EstimateTemplateIn) =>
+    sendJson<EstimateTemplate>('/estimation/templates', 'POST', body),
+  createEstimate: (body: EstimateRequest) =>
+    sendJson<EstimateResponse>('/estimation/estimate', 'POST', body),
 };

@@ -140,3 +140,88 @@ export interface ProjectSummary {
   name: string;
   role: string | null;
 }
+
+// ---------- AI-оценка проектов ----------
+
+export interface LineItem {
+  task: string;
+  role: string;
+  hours: number;
+  notes?: string | null;
+  confidence?: string | null;
+}
+
+export interface RoleTotal {
+  role: string;
+  hours: number;
+  rate: number;
+  cost: number;
+}
+
+export interface Totals {
+  currency: string;
+  total_hours: number;
+  total_cost: number;
+  by_role: RoleTotal[];
+  optimistic_hours: number;
+  likely_hours: number;
+  pessimistic_hours: number;
+  optimistic_cost: number;
+  likely_cost: number;
+  pessimistic_cost: number;
+}
+
+export interface UsedExample {
+  id: number;
+  title: string;
+  distance: number | null;
+}
+
+export interface EstimateRequest {
+  requirement_text: string;
+  title?: string | null;
+  template_id?: number | null;
+  project_id?: number | null;
+  top_k?: number;
+  rates?: Record<string, number> | null;
+  currency?: string | null;
+  buffer?: number | null;
+}
+
+export interface EstimateResponse {
+  estimate_id: number | null;
+  markdown: string;
+  summary: string;
+  line_items: LineItem[];
+  totals: Totals;
+  assumptions: string[];
+  risks: string[];
+  used_examples: UsedExample[];
+}
+
+export interface EstimateExampleIn {
+  title: string;
+  requirement_text: string;
+  content: string;
+  meta?: Record<string, unknown> | null;
+}
+
+export interface EstimateExampleOut {
+  id: number;
+  title: string;
+}
+
+export interface EstimateTemplateIn {
+  name: string;
+  description?: string | null;
+  body: string;
+  is_default?: boolean;
+}
+
+export interface EstimateTemplate {
+  id: number;
+  name: string;
+  description: string | null;
+  body: string;
+  is_default: boolean;
+}

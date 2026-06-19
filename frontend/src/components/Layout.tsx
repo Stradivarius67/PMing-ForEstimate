@@ -3,6 +3,8 @@ import { useAuth } from '../auth/AuthContext';
 
 const navItems = [
   { to: '/dashboard', label: 'Дашборд' },
+  { to: '/estimate', label: 'Оценка' },
+  { to: '/corpus', label: 'Корпус' },
   { to: '/projects', label: 'Проекты' },
   { to: '/settings', label: 'Настройки' },
 ];

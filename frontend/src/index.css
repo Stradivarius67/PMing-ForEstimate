@@ -555,3 +555,167 @@ button.danger {
   border-color: #cf1124;
   color: #cf1124;
 }
+
+/* ---------- AI-оценка ---------- */
+
+.estimate-layout {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+  margin-top: 1rem;
+}
+
+.estimate-form {
+  width: 360px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 1.25rem;
+}
+
+.estimate-form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: #52606d;
+}
+
+.estimate-form textarea,
+.estimate-form input,
+.estimate-form select,
+.corpus-form textarea,
+.corpus-form input {
+  padding: 0.5rem;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  width: 100%;
+}
+
+.estimate-form > button[type='submit'],
+.corpus-form button[type='submit'] {
+  padding: 0.55rem;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.estimate-form > button[type='submit']:disabled,
+.corpus-form button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.estimate-advanced {
+  font-size: 0.85rem;
+  color: #52606d;
+}
+
+.estimate-advanced summary {
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+}
+
+.estimate-output {
+  flex: 1;
+  min-width: 0;
+}
+
+.estimate-result {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+}
+
+.estimate-result h2 {
+  margin-top: 0;
+}
+
+.estimate-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.85rem;
+}
+
+.estimate-table th,
+.estimate-table td {
+  border: 1px solid #e4e7eb;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+
+.estimate-table th {
+  background: #f0f4f8;
+}
+
+.estimate-markdown {
+  background: #f5f7fa;
+  border: 1px solid #e4e7eb;
+  border-radius: 6px;
+  padding: 0.75rem;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+/* ---------- Корпус оценок ---------- */
+
+.corpus-grid {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.corpus-col {
+  flex: 1;
+  min-width: 320px;
+}
+
+.corpus-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.corpus-item {
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.corpus-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 1.25rem;
+}
+
+@media (max-width: 900px) {
+  .estimate-layout {
+    flex-direction: column;
+  }
+  .estimate-form {
+    width: 100%;
+  }
+}
