@@ -4,6 +4,9 @@
 #
 # Запуск:
 #   docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production up -d
+#
+# Сервис `migrate` идемпотентно накатывает миграции при каждом `up` (дублирует
+# CD-джоб `migrate` — безопасно, alembic upgrade head повторяемо).
 
 services:
   postgres:
@@ -13,6 +16,11 @@ services:
   redis:
     restart: always
     ports: []
+
+  migrate:
+    image: ${BACKEND_IMAGE:?set BACKEND_IMAGE}
+    restart: "no"
+    env_file: .env.production
 
   backend:
     image: ${BACKEND_IMAGE:?set BACKEND_IMAGE}
@@ -26,4 +34,8 @@ services:
 
   frontend:
     image: ${FRONTEND_IMAGE:?set FRONTEND_IMAGE}
+    restart: always
+
+  # Профиль "ai". Для GPU-ускорения добавьте deploy.resources (nvidia) на хосте.
+  ollama:
     restart: always

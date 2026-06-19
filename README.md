@@ -30,6 +30,32 @@ docker compose up --build
 ```
 
 Поднимутся: backend (`:8000`), frontend (`:5173`), Postgres (`:5432`), Redis (`:6379`).
+Одноразовый сервис `migrate` автоматически накатывает схему БД (Alembic) до
+старта backend и worker.
+
+Демо-данные (суперпользователь `admin@example.com` / `admin12345` + проект `DEMO`
+с историей задач — чтобы метрики считались на реальных данных):
+
+```bash
+docker compose run --rm backend python -m app.seed
+```
+
+### AI-оценка проектов (локальная модель)
+
+Функции AI-оценки используют локальную LLM через **Ollama** (профиль `ai`) и
+векторный поиск в Postgres (**pgvector**). Поднять модель-агент и эмбеддинги:
+
+```bash
+cd infra
+docker compose --profile ai up -d ollama ollama-init   # скачает qwen3:4b и bge-m3
+```
+
+Проверка готовности модели: `GET http://localhost:8000/health/llm`.
+
+> На macOS GPU из Docker недоступен (Ollama в контейнере считает на CPU). Для
+> скорости запустите Ollama нативно (`brew install ollama && ollama serve`,
+> затем `ollama pull qwen3:4b && ollama pull bge-m3`) и укажите backend
+> `LLM_BASE_URL=http://host.docker.internal:11434`, не поднимая сервис `ollama`.
 
 ### Локально, по сервисам
 
@@ -39,6 +65,8 @@ docker compose up --build
 cd backend
 python -m venv .venv && . .venv/Scripts/activate   # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt -r requirements-dev.txt
+alembic upgrade head            # создать/обновить схему БД
+python -m app.seed              # (опционально) демо-данные и суперпользователь
 uvicorn app.main:app --reload
 ```
 
@@ -110,8 +138,12 @@ pre-commit run --all-files
 | `DATABASE_URL`    | строка подключения к Postgres (`postgresql+psycopg://`) |
 | `REDIS_URL`       | подключение к Redis (кеш + очередь)                     |
 | `SECRET_KEY`      | секрет для подписи JWT — **обязательно** сменить в проде |
+| `CORS_ORIGINS`    | разрешённые origin фронтенда (через запятую)            |
 | `LOG_LEVEL`       | уровень логирования (`INFO`/`DEBUG`/`WARNING`)          |
 | `SENTRY_DSN`      | DSN Sentry; если задан — включается трекинг ошибок      |
+| `LLM_BASE_URL`    | адрес локальной LLM (Ollama), напр. `http://ollama:11434` |
+| `LLM_MODEL`       | модель-агент для оценки (по умолч. `qwen3:4b`)          |
+| `EMBED_MODEL`     | модель эмбеддингов для RAG (по умолч. `bge-m3`)         |
 
 Сгенерировать секрет: `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 

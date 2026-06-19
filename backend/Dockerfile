@@ -12,6 +12,10 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
+# Конфиг и скрипты Alembic нужны, чтобы запускать миграции прямо из образа:
+# CD-джоб `migrate`, dev-сервис `migrate` в compose и ручной `alembic upgrade head`.
+COPY alembic.ini ./
+COPY alembic ./alembic
 
 EXPOSE 8000
 
